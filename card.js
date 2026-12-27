@@ -65,6 +65,7 @@ function put(g, t, x, y, op = 'fillText') {
     x += step(g, q, s);
   }
 }
+const unflip = (g, d) => { if (d.flip) g.scale(-1, 1) }; // 좌우반전해도 글자는 바로 읽히게 한다
 function mid(g, t, x, y, align = 'left') { // 글자 높이의 가운데를 y에 맞춘다
   const s = sizeOf(g.font); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; put(g, t, align === 'center' ? x - wide(g.font, t) / 2 : x, y + s * .36);
 }
@@ -87,9 +88,9 @@ const T = {
   crown: { ko: '승남고 로고', w: 200, h: 200, def: 'line', d: redCrown },
   cloud: { ko: '청정고 로고', w: 200, h: 200, p: disc(100), def: 'theme', d: g => cloud(g, LOGO.cloud) },
   hoop: { ko: '골대', w: 220, h: 230, def: 'theme', d(g, c) { g.fillStyle = '#fff'; g.strokeStyle = c; g.lineWidth = 9; g.beginPath(); g.roundRect(-104, -108, 208, 136, 8); g.fill(); g.stroke(); g.lineWidth = 6; g.strokeRect(-38, -50, 76, 54); g.strokeStyle = '#a9adb2'; g.lineWidth = 4; g.beginPath(); for (let i = 0; i < 5; i++) { const x = -48 + i * 24; g.moveTo(x, 22); g.lineTo(-30 + ((i + 1) % 5) * 15, 104); g.moveTo(-x, 22); g.lineTo(30 - ((i + 1) % 5) * 15, 104) } g.stroke(); g.strokeStyle = c; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(-54, 20); g.lineTo(54, 20); g.stroke() } },
-  jersey: { ko: '유니폼', w: 136, h: 206, def: 'theme', t: '7', ask: '유니폼 번호', max: 3, d(g, c, d) { bevel(g, JERSEY, c, 5, .5, .5); g.strokeStyle = onColor(c); g.lineWidth = 4; g.beginPath(); g.moveTo(-60, 82); g.lineTo(60, 82); g.stroke(); fit(g, d.t, 0, 24, 96, 74, onColor(c)) } },
+  jersey: { ko: '유니폼', w: 136, h: 206, def: 'theme', t: '7', ask: '유니폼 번호', max: 3, d(g, c, d) { bevel(g, JERSEY, c, 5, .5, .5); g.strokeStyle = onColor(c); g.lineWidth = 4; g.beginPath(); g.moveTo(-60, 82); g.lineTo(60, 82); g.stroke(); unflip(g, d); fit(g, d.t, 0, 24, 96, 74, onColor(c)) } },
   text: { ko: '글자', w: 200, h: 100, def: 'theme', t: 'GOGO', size: d => [Math.max(60, wide('100px ' + BIG, d.t || ' ') * 1.04), 116], d(g, c, d) { g.font = '100px ' + BIG; g.fillStyle = c; g.strokeStyle = c; g.lineWidth = 4; g.lineJoin = 'round'; mid(g, d.t, 0, 0, 'center'); g.strokeText(d.t, -wide(g.font, d.t) / 2, 36) } },
-  bubble: { ko: '말풍선', w: 280, h: 160, def: 'theme', t: '농구하자!', ask: '말풍선 내용', max: 24, size: d => [Math.max(150, wide('700 48px ' + GO, d.t || ' ') + 70), 150], d(g, c, d) { const w = T.bubble.size(d)[0], b = P(p => { p.roundRect(-w / 2 + 4, -68, w - 8, 104, 30) }); g.lineJoin = 'round'; g.strokeStyle = c; g.lineWidth = 12; const tail = P(p => { p.moveTo(-34, 30); p.lineTo(-44, 68); p.lineTo(4, 30); p.closePath() }); g.stroke(b); g.stroke(tail); g.fillStyle = '#fff'; g.fill(b); g.fill(tail); g.font = '700 48px ' + GO; g.fillStyle = '#0c1114'; mid(g, d.t, 0, -16, 'center') } },
+  bubble: { ko: '말풍선', w: 280, h: 160, def: 'theme', t: '농구하자!', ask: '말풍선 내용', max: 24, size: d => [Math.max(150, wide('700 48px ' + GO, d.t || ' ') + 70), 150], d(g, c, d) { const w = T.bubble.size(d)[0], b = P(p => { p.roundRect(-w / 2 + 4, -68, w - 8, 104, 30) }); g.lineJoin = 'round'; g.strokeStyle = c; g.lineWidth = 12; const tail = P(p => { p.moveTo(-34, 30); p.lineTo(-44, 68); p.lineTo(4, 30); p.closePath() }); g.stroke(b); g.stroke(tail); g.fillStyle = '#fff'; g.fill(b); g.fill(tail); g.font = '700 48px ' + GO; g.fillStyle = '#0c1114'; unflip(g, d); mid(g, d.t, 0, -16, 'center') } },
   memo: { ko: '글', w: 200, h: 60, def: 'ink', t: '글', ask: '코트 칸에 들어갈 글', max: 400, size: (d, s) => memoFit(d, s).box, d(g, c, d, s) { // 코트 칸에 쓰는 글. 다른 장식처럼 끌어서 옮긴다
     const { n, L, box: [w, h] } = memoFit(d, s); g.font = userFont(s, n); g.lineJoin = 'round'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     for (const pass of [0, 1]) L.forEach((t, i) => { const y = -h / 2 + (i + .5) * n * 1.4 + n * .36; if (pass) { g.fillStyle = c; put(g, t, -w / 2, y) } else if (lum(c) < .7) { g.strokeStyle = '#fff'; g.lineWidth = 14; put(g, t, -w / 2, y, 'strokeText') } }) } },

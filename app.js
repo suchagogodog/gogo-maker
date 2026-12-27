@@ -129,7 +129,7 @@ function teamCard(k) { // 학교 고르기 카드: 색과 로고가 보이는 �
   g.save(); g.translate(22, 20); g.fillStyle = t.c; g.fill(disc(40)); g.scale(.4, .4); g.rotate(-.35); seams(g, 100, 7, '#fff'); g.restore();
   g.save(); g.translate(108, 78); g.fillStyle = t.c; g.fill(disc(42)); g.scale(.4, .4); badge(g, s, { on: '#fff' }); g.restore(); return c;
 }
-look.append(sect('학교 고르기', el('p', { className: 'note', textContent: '색, 로고, 테두리가 기본 옵션으로 바뀌어요.\n아래에서 수정도 가능해요.\n기본 장식(별, 작은 공)은 표에서 눌러 뺄 수 있어요.' }), el('div', { className: 'schools' }, ...Object.keys(TEAMS).map(k => { const b = el('button', { type: 'button', className: 'tm' }, teamCard(k), el('span', { textContent: TEAMS[k].ko })); toggles.push([b, () => isTeam(k)]); b.onclick = () => { applyTeam(S, k); change() }; return b }))), colorSect('메인 색', 'main', '큰 농구공, 띠, 선에 들어가요', el('div', { className: 'sws' }, ...Object.entries(PAL).map(([c, [ko, l]]) => swatch(ko, l ? `linear-gradient(135deg,${c} 62%,${l} 62%)` : c, () => S.c === c, () => { S.c = c; change() })))),
+look.append(sect('학교 고르기', el('p', { className: 'note', textContent: '색, 로고, 테두리가 기본 옵션으로 바뀌어요.\n기본 장식(별, 작은 공)은 표에서 눌러 뺄 수 있어요.' }), el('div', { className: 'schools' }, ...Object.keys(TEAMS).map(k => { const b = el('button', { type: 'button', className: 'tm' }, teamCard(k), el('span', { textContent: TEAMS[k].ko })); toggles.push([b, () => isTeam(k)]); b.onclick = () => { applyTeam(S, k); change() }; return b }))), colorSect('메인 색', 'main', '큰 농구공, 띠, 선에 들어가요', el('div', { className: 'sws' }, ...Object.entries(PAL).map(([c, [ko, l]]) => swatch(ko, l ? `linear-gradient(135deg,${c} 62%,${l} 62%)` : c, () => S.c === c, () => { S.c = c; change() })))),
   colorSect('테두리 색', 'edge', '표 바깥을 두르는 색이에요', el('div', { className: 'sws' }, ...BGS.map(([ko, c]) => swatch(ko, c, () => S.bg === c, () => { S.bg = c; change() })))),
   colorSect('왼쪽 칸 색', 'side', '제목 왼쪽 세로 칸에 들어가요', el('div', { className: 'sws' }, ...[['흰색', 'none', '#ffffff'], ['회색', 'grey', '#dadada'], ['검정', 'black', '#160910'], ['메인 색과 같게', 'theme', 'var(--c)'], ['테두리 색과 같게', 'bg', 'var(--edge)']].map(([ko, v, c]) => swatch(ko, c, () => S.side === v, () => { S.side = v; change() })))));
 
@@ -164,7 +164,7 @@ function addDeco(type, col) {
 const drop = id => { S.decos = S.decos.filter(d => d.id !== id); if (selId === id) selId = null; change(); insp() };
 function select(id, go) { selId = id; const d = cur(), t = d?.type === 'img' ? 'img' : 'deco', move = go && d && tab !== t; if (move) show(t); insp(); if (move) $('panes').scrollTop = 0; sync(); draw() }
 let live = [], open2 = '', forId = null, barH = 0;
-const ICON = { copy: 'M8 8h12v12H8zM4 16V4h12', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', more: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6' };
+const ICON = { copy: 'M8 8h12v12H8zM4 16V4h12', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', flip: 'M12 3v3M12 10.5v3M12 18v3M8.5 6.5v11H2.5zM15.5 6.5v11h6z', more: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6' };
 const EDGE = [['none', '없음'], ['white', '흰색'], ['theme', '메인 색']];
 function insp() { // 고른 장식의 설정: 자주 쓰는 것은 탭 바 아래 한 줄에, 나머지는 조정에 둔다
   const box = $('insp'), d = cur(), side = $('side'); live = []; if (d?.id !== forId) { open2 = ''; forId = d?.id } box.hidden = !d; box.replaceChildren(); side.classList.toggle('more', !!d && open2 === 'more');
@@ -183,7 +183,9 @@ function fillInsp(box, d) {
   if (img) { const e = Math.max(0, EDGE.findIndex(([v]) => v === d.edge)), i = dot([null, '#fff', S.c][e] || 'transparent'); i.className = 'ring' + (e ? '' : ' no'); const b = tool('테두리', i, () => { const c = cur(); if (c) { c.edge = EDGE[(e + 1) % 3][0]; change(); insp() } }); b.setAttribute('aria-label', '스티커 테두리: ' + EDGE[e][1]); bar.append(b) }
   if (colors) bar.append(tool('색', dot(NAMED[col] || col), flip('color'), open2 === 'color'));
   if (d.type !== 'memo') bar.append(tool('복사', ICON.copy, () => { const c = cur(); if (!c) return; const n = { ...clone(c), id: uid(), x: clamp(c.x + 50, 0, W), y: clamp(c.y + 50, 0, H) }; S.decos.push(n); selId = n.id; change(); insp() }));
-  bar.append(tool('빼기', ICON.del, () => drop(d.id)), tool(open2 === 'more' ? '접기' : '조정', ICON.more, flip('more'), open2 === 'more')); box.append(bar);
+  const still = d.type === 'memo' || d.type === 'jersey'; // 글과 유니폼은 뒤집어도 같은 모양이라 그 자리에 빼기를 둔다. 나머지의 빼기는 표 위의 X 버튼과 조정 안에 있다
+  bar.append(still ? tool('빼기', ICON.del, () => drop(d.id)) : tool('좌우반전', ICON.flip, () => { const c = cur(); if (c) { c.flip = !c.flip; change(); insp() } }));
+  bar.append(tool(open2 === 'more' ? '접기' : '조정', ICON.more, flip('more'), open2 === 'more')); box.append(bar);
   if (d.type === 'memo') { const i = el('textarea', { id: 'd-t', className: 'low', maxLength: 400, value: d.t, 'aria-label': T.memo.ask }); i.oninput = () => { const c = cur(); if (c) { retext(c, i.value); change('t' + c.id) } }; box.append(i) }
   else if (T[d.type].t) { const i = el('input', { id: 'd-t', type: 'text', maxLength: T[d.type].max || 30, inputMode: d.type === 'jersey' ? 'numeric' : 'text', value: d.t, 'aria-label': T[d.type].ask || '글자' }); i.oninput = () => { const c = cur(); if (c) { c.t = i.value; change('t' + c.id) } }; box.append(el('label', { className: 'edit' }, el('span', { textContent: d.type === 'jersey' ? '번호 바꾸기' : '글자 바꾸기' }), i)) }
   if (d.type === 'img') { box.append(el('div', { className: 'two' }, btn('배경 지우기', c => c.cut = !c.cut, !!d.cut), el('button', { type: 'button', textContent: '지우개로 다듬기', onclick: () => openEraser(cur()) }))); if (d.cut) { const r = range('d-tol', '지우는 세기', 4, 120, c => c.tol, (c, v) => c.tol = Math.round(v)); r.className = 'f side'; box.append(r) } }
@@ -191,7 +193,7 @@ function fillInsp(box, d) {
   if (open2 === 'more') {
     const r = range('d-r', '각도', -180, 180, c => c.r, (c, v) => c.r = Math.abs(v) < 3 ? 0 : v); r.className = 'f side'; box.append(r);
     if (d.type === 'img') box.append(group('모양', ...[['raw', '원본'], ['round', '둥근 네모'], ['circle', '동그라미'], ['star', '별']].map(([v, t]) => btn(t, c => { c.shape = v; frame(c) }, d.shape === v))));
-    box.append(group('순서와 방향', btn('맨 앞으로', c => { S.decos = S.decos.filter(x => x !== c); c.front = true; delete c.back; S.decos.push(c) }), btn('맨 뒤로', c => { S.decos = S.decos.filter(x => x !== c); c.front = false; c.back = true; S.decos.unshift(c) }), ...(d.type === 'memo' ? [] : [btn('좌우 뒤집기', c => c.flip = !c.flip, !!d.flip)])));
+    box.append(group(still ? '순서' : '순서와 빼기', btn('맨 앞으로', c => { S.decos = S.decos.filter(x => x !== c); c.front = true; delete c.back; S.decos.push(c) }), btn('맨 뒤로', c => { S.decos = S.decos.filter(x => x !== c); c.front = false; c.back = true; S.decos.unshift(c) }), ...(still ? [] : [el('button', { type: 'button', textContent: '빼기', onclick: () => drop(d.id) })])));
     if (!img && !T[d.type].t) { // 자리와 크기는 두고 다른 장식으로 바꾼다
       const isBall = t => /^ball/.test(t); box.append(group('다른 장식으로 바꾸기', ...STICKERS.filter(([t]) => !T[t].t).map(([type, col, ko]) => { const b = el('button', { type: 'button', className: 'swap', title: ko || T[type].ko }, thumb({ type, col, r: 0 })); b.setAttribute('aria-label', ko || T[type].ko); b.setAttribute('aria-pressed', d.type === type && (!isBall(type) || (d.col || null) === (col || null))); b.onclick = () => { const c = cur(); if (!c) return; if (isBall(type) || isBall(c.type)) c.col = col || null; c.type = type; change(); insp() }; return b })));
     }
