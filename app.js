@@ -166,7 +166,7 @@ function select(id, go) { selId = id; const d = cur(), t = d?.type === 'img' ? '
 let live = [], open2 = '', forId = null, barH = 0;
 const ICON = { copy: 'M8 8h12v12H8zM4 16V4h12', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', flip: 'M12 3v3M12 10.5v3M12 18v3M8.5 6.5v11H2.5zM15.5 6.5v11h6z', more: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6' };
 const EDGE = [['none', '없음'], ['white', '흰색'], ['theme', '메인 색']];
-function insp() { // 고른 장식의 설정: 자주 쓰는 것은 탭 바 아래 한 줄에, 나머지는 조정에 둔다
+function insp() { // 고른 장식의 설정: 자주 쓰는 것은 탭 바 아래 한 줄에, 나머지는 각도·순서에 둔다
   const box = $('insp'), d = cur(), side = $('side'); live = []; if (d?.id !== forId) { open2 = ''; forId = d?.id } box.hidden = !d; box.replaceChildren(); side.classList.toggle('more', !!d && open2 === 'more');
   if (d) fillInsp(box, d);
   if (open2 !== 'more') { const h = $('panes').offsetTop; if (h !== barH) { $('panes').scrollTop += h - barH; barH = h } } // 줄이 생기고 사라져도 아래 목록은 손가락 밑에 그대로 있게 한다
@@ -183,9 +183,9 @@ function fillInsp(box, d) {
   if (img) { const e = Math.max(0, EDGE.findIndex(([v]) => v === d.edge)), i = dot([null, '#fff', S.c][e] || 'transparent'); i.className = 'ring' + (e ? '' : ' no'); const b = tool('테두리', i, () => { const c = cur(); if (c) { c.edge = EDGE[(e + 1) % 3][0]; change(); insp() } }); b.setAttribute('aria-label', '스티커 테두리: ' + EDGE[e][1]); bar.append(b) }
   if (colors) bar.append(tool('색', dot(NAMED[col] || col), flip('color'), open2 === 'color'));
   if (d.type !== 'memo') bar.append(tool('복사', ICON.copy, () => { const c = cur(); if (!c) return; const n = { ...clone(c), id: uid(), x: clamp(c.x + 50, 0, W), y: clamp(c.y + 50, 0, H) }; S.decos.push(n); selId = n.id; change(); insp() }));
-  const still = d.type === 'memo' || d.type === 'jersey'; // 글과 유니폼은 뒤집어도 같은 모양이라 그 자리에 빼기를 둔다. 나머지의 빼기는 표 위의 X 버튼과 조정 안에 있다
+  const still = d.type === 'memo' || d.type === 'jersey'; // 글과 유니폼은 뒤집어도 같은 모양이라 그 자리에 빼기를 둔다. 나머지의 빼기는 표 위의 X 버튼과 각도·순서 안에 있다
   bar.append(still ? tool('빼기', ICON.del, () => drop(d.id)) : tool('좌우반전', ICON.flip, () => { const c = cur(); if (c) { c.flip = !c.flip; change(); insp() } }));
-  bar.append(tool(open2 === 'more' ? '접기' : '조정', ICON.more, flip('more'), open2 === 'more')); box.append(bar);
+  bar.append(tool(open2 === 'more' ? '접기' : '각도·순서', ICON.more, flip('more'), open2 === 'more')); box.append(bar);
   if (d.type === 'memo') { const i = el('textarea', { id: 'd-t', className: 'low', maxLength: 400, value: d.t, 'aria-label': T.memo.ask }); i.oninput = () => { const c = cur(); if (c) { retext(c, i.value); change('t' + c.id) } }; box.append(i) }
   else if (T[d.type].t) { const i = el('input', { id: 'd-t', type: 'text', maxLength: T[d.type].max || 30, inputMode: d.type === 'jersey' ? 'numeric' : 'text', value: d.t, 'aria-label': T[d.type].ask || '글자' }); i.oninput = () => { const c = cur(); if (c) { c.t = i.value; change('t' + c.id) } }; box.append(el('label', { className: 'edit' }, el('span', { textContent: d.type === 'jersey' ? '번호 바꾸기' : '글자 바꾸기' }), i)) }
   if (d.type === 'img') { box.append(el('div', { className: 'two' }, btn('배경 지우기', c => c.cut = !c.cut, !!d.cut), el('button', { type: 'button', textContent: '지우개로 다듬기', onclick: () => openEraser(cur()) }))); if (d.cut) { const r = range('d-tol', '지우는 세기', 4, 120, c => c.tol, (c, v) => c.tol = Math.round(v)); r.className = 'f side'; box.append(r) } }
