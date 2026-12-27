@@ -169,7 +169,7 @@ const EDGE = [['none', '없음'], ['white', '흰색'], ['theme', '메인 색']];
 function insp() { // 고른 장식의 설정: 자주 쓰는 것은 탭 바 아래 한 줄에, 나머지는 조정에 둔다
   const box = $('insp'), d = cur(), side = $('side'); live = []; if (d?.id !== forId) { open2 = ''; forId = d?.id } box.hidden = !d; box.replaceChildren(); side.classList.toggle('more', !!d && open2 === 'more');
   if (d) fillInsp(box, d);
-  if (open2 !== 'more') { const h = box.offsetHeight; if (h !== barH) { $('panes').scrollTop += h - barH; barH = h } } // 줄이 생기고 사라져도 아래 목록은 손가락 밑에 그대로 있게 한다
+  if (open2 !== 'more') { const h = $('panes').offsetTop; if (h !== barH) { $('panes').scrollTop += h - barH; barH = h } } // 줄이 생기고 사라져도 아래 목록은 손가락 밑에 그대로 있게 한다
 }
 function fillInsp(box, d) {
   const range = (id, ko, a, b, get, set) => { const i = el('input', { id, type: 'range', min: a, max: b, step: 'any' }); i.oninput = () => { const c = cur(); if (c) { set(c, +i.value); change(id + c.id) } }; live.push(() => { const c = cur(); if (c) i.value = get(c) }); return el('label', { className: 'f' }, el('span', { textContent: ko }), i) };
@@ -282,11 +282,31 @@ function sync() {
 }
 let lt; function lists() { clearTimeout(lt); lt = setTimeout(() => {
   const tile = d => { const b = el('button', { type: 'button', 'aria-pressed': d.id === selId }, thumb(d), el('span', { textContent: (d.type !== 'memo' && d.t) || (d.type === 'char' ? charName(d.img.slice(5)) : T[d.type].ko) })); b.onclick = () => select(d.id === selId ? null : d.id); return b };
-  const a = S.decos.filter(d => d.type !== 'img'); $('now').replaceChildren(...a.map(tile)); $('none').hidden = !!a.length; $('bClear').hidden = $('bClear').nextElementSibling.hidden = !a.length; $('cnt').textContent = a.length || ''; $('nowImg').replaceChildren(...S.decos.filter(d => d.type === 'img').map(tile)) }, 60) }
+  const a = S.decos.filter(d => d.type !== 'img'); $('now').replaceChildren(...a.map(tile)); $('none').hidden = !!a.length; $('bClear').hidden = $('bClear').nextElementSibling.hidden = !a.length; nowBtn.lastChild.textContent = a.length || ''; $('nowImg').replaceChildren(...S.decos.filter(d => d.type === 'img').map(tile)) }, 60) }
 const TABS = ['form', 'look', 'deco', 'img'];
-function deco(now) { $('sNew').setAttribute('aria-pressed', !now); $('sNow').setAttribute('aria-pressed', !!now); $('vNew').hidden = !!now; $('vNow').hidden = !now } // 장식 탭: 새로 붙이기와 붙인 장식 가운데 하나만 보여 준다
-$('sNew').onclick = () => deco(false); $('sNow').onclick = () => deco(true); deco(false);
-function show(t) { tab = t; for (const n of TABS) { $('t-' + n).setAttribute('aria-selected', n === t); $('t-' + n).tabIndex = n === t ? 0 : -1; $('p-' + n).hidden = n !== t } $('panes').scrollTop = 0; if (t === 'deco' || t === 'img') lists() }
+// 항목 목록: 탭마다 들어 있는 항목을 한 줄로 보여 준다. 장식 탭에서는 끝의 "붙인 장식"이 다른 화면을 연다
+const secOf = q => [...document.querySelectorAll(q)], NAV = { form: [secOf('#fields > section'), ['글씨', '기본 정보', '트위터', '최애', '하고 싶은 말']], look: [secOf('#p-look > section'), ['학교', '로고', '메인 색', '테두리 색', '왼쪽 칸 색']], deco: [secOf('#vNew > section'), ['캐릭터', '스티커']], img: [[], []] };
+const nowBtn = el('button', { id: 'sNow', type: 'button' }, '붙인 장식 ', el('span')); let pin = null; // pin: 방금 누른 항목. 직접 스크롤하기 전까지 그 항목을 고른 것으로 보여 준다
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
+function deco(now) { $('vNew').hidden = !!now; $('vNow').hidden = !now }
+function goSec(i) {
+  const p = $('panes'); if (tab === 'deco') deco(false); pin = i; spy();
+  p.scrollTo({ top: i ? p.scrollTop + NAV[tab][0][i].getBoundingClientRect().top - p.getBoundingClientRect().top : 0, behavior: calm() });
+}
+function nav() {
+  const box = $('nav'); pin = null; box.hidden = !NAV[tab][1].length;
+  box.replaceChildren(...NAV[tab][1].map((ko, i) => { const b = el('button', { type: 'button', textContent: ko }); b.onclick = () => goSec(i); return b }), ...(tab === 'deco' ? [nowBtn] : [])); box.scrollLeft = 0; spy();
+}
+function spy() { // 지금 보고 있는 항목과, 아래에 더 있는지를 표시한다
+  const p = $('panes'), rest = p.scrollHeight - p.clientHeight, r = p.getBoundingClientRect(); $('side').classList.toggle('below', rest - p.scrollTop > 12); if ($('nav').hidden) return;
+  const line = r.top + 24 + (rest > 0 ? p.scrollTop / rest : 0) * (p.clientHeight - 48), at = pin ?? Math.max(0, NAV[tab][0].findLastIndex(s => s.getBoundingClientRect().top <= line)); // 맨 아래에서는 마지막 항목이 되도록 기준선이 함께 내려간다
+  const on = tab === 'deco' && !$('vNow').hidden ? nowBtn : $('nav').children[at];
+  for (const b of $('nav').children) if ((b === on) !== (b.getAttribute('aria-current') === 'true')) { b.setAttribute('aria-current', b === on); if (b === on) { const n = $('nav'), x = b.offsetLeft; if (x < n.scrollLeft || x + b.offsetWidth > n.scrollLeft + n.clientWidth) n.scrollLeft = x - 20 } }
+}
+nowBtn.onclick = () => { deco(true); $('panes').scrollTop = 0; spy() }; deco(false);
+$('panes').addEventListener('scroll', spy, { passive: true }); for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) $('panes').addEventListener(e, () => { pin = null }, { passive: true });
+{ const o = new ResizeObserver(spy); [$('panes'), ...TABS.map(n => $('p-' + n))].forEach(e => o.observe(e)) } // 창 크기나 내용이 바뀔 때
+function show(t) { tab = t; for (const n of TABS) { $('t-' + n).setAttribute('aria-selected', n === t); $('t-' + n).tabIndex = n === t ? 0 : -1; $('p-' + n).hidden = n !== t } nav(); $('panes').scrollTop = 0; barH = $('panes').offsetTop; if (t === 'deco' || t === 'img') lists() }
 TABS.forEach((n, i, a) => { $('t-' + n).onclick = () => { if (cur() && (cur().type === 'img' ? 'img' : 'deco') !== n) select(null); show(n) }; $('t-' + n).onkeydown = e => { const k = { ArrowRight: 1, ArrowLeft: 3 }[e.key]; if (k) { const m = 't-' + a[(i + k) % 4]; $(m).click(); $(m).focus() } } });
 
 // ── 소개표 위에서 직접 움직이기 ──

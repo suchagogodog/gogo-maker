@@ -177,6 +177,15 @@ button,p{word-break:keep-all;overflow-wrap:anywhere}
 .info{font-size:13px;color:var(--mute)}.info summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;list-style:none}.info summary::-webkit-details-marker{display:none}.info summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.info[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}.info p+p{margin-top:8px}
 /* 화면 전체는 움직이지 않고 탭 아래 내용만 스크롤된다. 지나가는 내용은 탭 바 밑에서 흐려지며 사라진다 */
 html{overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0;width:100%;overscroll-behavior:none}header,[role=tablist]{touch-action:none}
+/* 항목 목록: 탭 안에 무엇이 있는지 한 줄로 늘 보여 주고, 누르면 그 자리로 간다. 바닥은 아래에 더 있을 때만 흐려진다 */
+#side{position:relative;grid-template-rows:auto auto auto minmax(0,1fr)}#side.more{grid-template-rows:auto minmax(0,1fr) 0 0}#panes{grid-row:4}
+#nav{grid-row:3;position:relative;z-index:1;display:flex;max-width:660px;width:100%;padding:0 7px;overflow-x:auto;scrollbar-width:none;border-bottom:1.5px solid var(--div)}#nav::-webkit-scrollbar{display:none}
+#nav button{position:relative;flex:none;min-height:42px;padding:0 9px;border-radius:0;background:none;box-shadow:none;color:var(--mute);font-size:15px;font-weight:500;white-space:nowrap}#nav [aria-current=true]{color:var(--ink);font-weight:700}#nav [aria-current=true]::after{content:"";position:absolute;inset:auto 9px 0;height:3px;background:var(--c)}#nav #sNow{margin-left:auto}#nav :focus-visible{outline-offset:-3px}
+#side:has(#nav:not([hidden])) [role=tablist]::after{display:none}
+#side.more #nav{display:none}@media(max-width:899px){#side:has(#insp:not([hidden])) #nav{display:none}}
+#side::after{content:"";position:absolute;inset:auto 0 0;height:48px;background:linear-gradient(transparent,var(--panel));pointer-events:none;opacity:0;transition:opacity .15s}#side.below:not(.more)::after{opacity:1}
+@media(hover:hover){#nav button:not(:disabled):hover{background-image:none;color:var(--ink)}}
+@media(max-width:350px){#nav{padding:0 5px}#nav button{padding:0 6px;font-size:14px}#nav [aria-current=true]::after{inset-inline:6px}}
 </style></head><body>
 <header>
  <button id="bList" aria-label="메뉴"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
@@ -198,10 +207,10 @@ html{overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0;width:
   <button role="tab" id="t-img" aria-controls="p-img">이미지</button>
  </div>
  <div id="insp" role="group" hidden></div>
+ <nav id="nav" aria-label="항목 바로가기"></nav>
  <div id="panes">
   <div role="tabpanel" id="p-form" aria-labelledby="t-form"><div id="fields"></div></div>
   <div role="tabpanel" id="p-deco" aria-labelledby="t-deco" hidden>
-   <div class="seg" role="group" aria-label="장식 보기"><button id="sNew">새로 붙이기</button><button id="sNow">붙인 장식 <span id="cnt"></span></button></div>
    <div id="vNew"><section><h2>캐릭터<small class="soon">차차 업데이트 예정이에요!</small></h2><div class="tiles" id="chars"></div></section><section><h2>스티커</h2><div class="tiles" id="pal"></div></section></div>
    <section id="vNow" hidden><button id="bClear" class="warn">장식 모두 빼기</button><p class="note">지금 표에 있는 장식이에요. 누르면 고치거나 뺄 수 있어요.</p><p class="note" id="none">붙인 장식이 없어요.</p><div class="tiles" id="now"></div></section>
   </div>
