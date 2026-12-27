@@ -1,5 +1,7 @@
 {
 const $ = i => document.getElementById(i), cv = $('cv'), ctx = cv.getContext('2d'), sel = $('sel');
+// 두 그림은 처음에 이름이 서로 바뀐 채 공개됐다. 이미 붙인 그림이 달라지지 않게 저장용 이름은 두고 보이는 이름만 바로잡는다
+const charName = k => ({ 염승기: '염창기', 염창기: '염승기' })[k] || k;
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const k in props) k in e ? e[k] = props[k] : e.setAttribute(k, props[k]); e.append(...kids); return e };
 const clone = o => JSON.parse(JSON.stringify(o)), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const use = async n => { try { return await window.claude?.use?.(n) ?? null } catch { return null } };
@@ -147,7 +149,7 @@ function palette() {
 }
 async function art() { // 원본 제목과 캐릭터
   await Promise.all([load(ART.gogo).then(i => titles.gogo = i), ...Object.entries(ART.title).map(async ([k, v]) => { titles[k] = await load(v) }), ...Object.entries(ART.chars).map(([k, v]) => putPic('char-' + k, v))]);
-  $('chars').replaceChildren(...Object.keys(ART.chars).map(name => { const c = { type: 'char', img: 'char-' + name, r: 0, shape: 'raw', edge: 'none' }; frame(c); const b = el('button', { type: 'button' }, thumb(c), el('span', { textContent: name })); b.onclick = () => addChar(name); return b }));
+  $('chars').replaceChildren(...Object.keys(ART.chars).map(name => { const c = { type: 'char', img: 'char-' + name, r: 0, shape: 'raw', edge: 'none' }; frame(c); const b = el('button', { type: 'button' }, thumb(c), el('span', { textContent: charName(name) })); b.onclick = () => addChar(name); return b }));
   draw(); lists(); sync();
 }
 function addChar(name) {
@@ -172,7 +174,7 @@ function insp() { // 고른 장식의 설정: 자주 쓰는 것은 탭 바 아�
 function fillInsp(box, d) {
   const range = (id, ko, a, b, get, set) => { const i = el('input', { id, type: 'range', min: a, max: b, step: 'any' }); i.oninput = () => { const c = cur(); if (c) { set(c, +i.value); change(id + c.id) } }; live.push(() => { const c = cur(); if (c) i.value = get(c) }); return el('label', { className: 'f' }, el('span', { textContent: ko }), i) };
   const btn = (t, fn, on) => { const b = el('button', { type: 'button', textContent: t }); b.onclick = () => { const c = cur(); if (c) { fn(c); change(); insp() } }; if (on != null) b.setAttribute('aria-pressed', on); return b };
-  const group = (ko, ...k) => el('div', { role: 'group', 'aria-label': ko }, el('h3', { textContent: ko }), el('div', { className: 'row' }, ...k)), img = isPic(d), big = Math.max(...dsize(d, S)), name = d.type === 'char' ? d.img.slice(5) : T[d.type].ko;
+  const group = (ko, ...k) => el('div', { role: 'group', 'aria-label': ko }, el('h3', { textContent: ko }), el('div', { className: 'row' }, ...k)), img = isPic(d), big = Math.max(...dsize(d, S)), name = d.type === 'char' ? charName(d.img.slice(5)) : T[d.type].ko;
   const tool = (t, pic, fn, on) => { const b = el('button', { type: 'button', className: 'tb' }); if (typeof pic === 'string') b.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${pic}"/></svg>`; else b.append(pic); b.append(el('span', { textContent: t })); b.onclick = fn; if (on != null) b.setAttribute('aria-expanded', on); return b };
   const flip = k => () => { open2 = open2 === k ? '' : k; insp() }, dot = c => { const i = el('i'); i.style.setProperty('--d', c); return i };
   const colors = !img && d.type !== 'crown' && d.type !== 'cloud', col = d.col || { line: 'theme', accent: 'theme', ink: '#1b1d20' }[T[d.type].def] || T[d.type].def, NAMED = { theme: S.c, white: '#fff', grey: '#dadada' }; // 학교 로고는 색을 바꾸지 않는다
@@ -279,7 +281,7 @@ function sync() {
   if (tab === 'deco' || tab === 'img') lists();
 }
 let lt; function lists() { clearTimeout(lt); lt = setTimeout(() => {
-  const tile = d => { const b = el('button', { type: 'button', 'aria-pressed': d.id === selId }, thumb(d), el('span', { textContent: (d.type !== 'memo' && d.t) || (d.type === 'char' ? d.img.slice(5) : T[d.type].ko) })); b.onclick = () => select(d.id === selId ? null : d.id); return b };
+  const tile = d => { const b = el('button', { type: 'button', 'aria-pressed': d.id === selId }, thumb(d), el('span', { textContent: (d.type !== 'memo' && d.t) || (d.type === 'char' ? charName(d.img.slice(5)) : T[d.type].ko) })); b.onclick = () => select(d.id === selId ? null : d.id); return b };
   const a = S.decos.filter(d => d.type !== 'img'); $('now').replaceChildren(...a.map(tile)); $('none').hidden = !!a.length; $('bClear').hidden = $('bClear').nextElementSibling.hidden = !a.length; $('cnt').textContent = a.length || ''; $('nowImg').replaceChildren(...S.decos.filter(d => d.type === 'img').map(tile)) }, 60) }
 const TABS = ['form', 'look', 'deco', 'img'];
 function deco(now) { $('sNew').setAttribute('aria-pressed', !now); $('sNow').setAttribute('aria-pressed', !!now); $('vNew').hidden = !!now; $('vNow').hidden = !now } // 장식 탭: 새로 붙이기와 붙인 장식 가운데 하나만 보여 준다
