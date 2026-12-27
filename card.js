@@ -79,11 +79,10 @@ const JERSEY = P(p => { p.moveTo(-62, 98); p.lineTo(-62, -20); p.quadraticCurveT
 const bubbleText = d => wide('700 48px ' + GO, d.t || ' ');
 const BUBBLE = {
   base: { at: [0, -16], size: n => [Math.max(150, n + 70), 150], paths: n => { const w = Math.max(150, n + 70); return [P(p => p.roundRect(-w / 2 + 4, -68, w - 8, 104, 30)), poly([[-34, 30], [-44, 68], [4, 30]])] } },
-  side: { at: [22, 0], size: n => [Math.max(150, n + 70) + 44, 120], paths: n => { const w = Math.max(150, n + 70); return [P(p => p.roundRect(-w / 2 + 26, -52, w - 8, 104, 30)), poly([[-w / 2 + 32, -18], [-w / 2 - 14, 14], [-w / 2 + 32, 20]])] } },
-  cloud: { at: [0, -20], size: n => [Math.max(120, n) + 116, 196], paths: n => {
-    const a = Math.max(120, n) / 2, k = Math.round(a / 68) * 2 + 1, dot = (x, y, r) => P(p => p.arc(x, y, r, 0, TAU)), out = [P(p => p.rect(-a, -62, a * 2, 84)), dot(-a - 10, -20, 41), dot(a + 10, -20, 41)];
-    for (let i = 0; i < k; i++) { const x = -a + (i + .5) * a * 2 / k; out.push(dot(x, -50, i % 2 ? 33 : 40), dot(x, 12, i % 2 ? 37 : 32)) }
-    return [...out, dot(-a * .62, 66, 13), dot(-a * .62 - 24, 86, 7)] } },
+  cloud: { at: [0, -30], size: n => [Math.max(120, n) + 116, 216], paths: n => {
+    const a = Math.max(120, n) / 2, k = Math.round(a / 68) * 2 + 1, dot = (x, y, r) => P(p => p.arc(x, y, r, 0, TAU)), out = [P(p => p.rect(-a, -72, a * 2, 84)), dot(-a - 10, -30, 41), dot(a + 10, -30, 41)];
+    for (let i = 0; i < k; i++) { const x = -a + (i + .5) * a * 2 / k; out.push(dot(x, -60, i % 2 ? 33 : 40), dot(x, 2, i % 2 ? 37 : 32)) }
+    return [...out, dot(-a * .62, 70, 13), dot(-a * .62 - 29, 94, 7)] } },
   shout: { join: 'miter', size: n => [Math.max(110, n) + 130, 196], paths: n => { // 둘레를 고르게 나눠 뾰족한 끝을 세운다. 왼쪽 아래 하나는 길게 빼서 꼬리로 쓴다
     const a = Math.max(110, n) / 2 + 26, b = 48, at = t => { const c = Math.cos(t), s = Math.sin(t); return [Math.sign(c) * Math.abs(c) ** .6 * a, Math.sign(s) * Math.abs(s) ** .6 * b] };
     const ring = [[0, ...at(0)]]; for (let i = 1; i <= 720; i++) { const q = at(i / 720 * TAU), o = ring[i - 1]; ring.push([o[0] + Math.hypot(q[0] - o[1], q[1] - o[2]), ...q]) }
@@ -118,7 +117,7 @@ const T = {
 T.char = { ...T.img, ko: '캐릭터' };
 const titles = {}, isPic = d => d.type === 'img' || d.type === 'char';
 // 장식 탭의 스티커 목록
-const STICKERS = [['ball', null, '컬러 농구공'], ['ballFlat', 'ink', '검은 농구공'], ['ballFlat', null, '회색 농구공'], ['ballLine', null, '선 농구공'], ['crown'], ['cloud'], ['jersey'], ['bubble'], ['bubble', null, '왼쪽 꼬리', { bub: 'side' }], ['bubble', null, '오른쪽 꼬리', { bub: 'side', flip: true }], ['bubble', null, '구름 말풍선', { bub: 'cloud' }], ['bubble', null, '뾰족 말풍선', { bub: 'shout' }], ['star'], ['heart'], ['spark'], ['bolt'], ['hoop'], ['tape']];
+const STICKERS = [['ball', null, '컬러 농구공'], ['ballFlat', 'ink', '검은 농구공'], ['ballFlat', null, '회색 농구공'], ['ballLine', null, '선 농구공'], ['crown'], ['cloud'], ['jersey'], ['bubble'], ['bubble', null, '말풍선 반전', { flip: true }], ['bubble', null, '구름 말풍선', { bub: 'cloud' }], ['bubble', null, '구름 반전', { bub: 'cloud', flip: true }], ['bubble', null, '뾰족 말풍선', { bub: 'shout' }], ['star'], ['heart'], ['spark'], ['bolt'], ['hoop'], ['tape']];
 const START = () => [
   ['ballLine', 252, 1047, 1.12, 15], ['star', 141, 787, .45, -12], ['star', 102, 987, .29, 20, 'white'], ['star', 349, 1210, .62, 20], ['ballFlat', 1862, 899, 1.2, 41, null, true]
 ].map(([type, x, y, s, r, col, front]) => ({ id: uid(), type, x, y, s, r, col: col || null, front: !!front }));
