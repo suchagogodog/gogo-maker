@@ -102,7 +102,7 @@ dialog.full{width:100vw;height:100dvh;max-width:none;max-height:none;border-radi
 @media(prefers-reduced-motion:no-preference){#tHole{transition:left .25s,top .25s,width .25s,height .25s}}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--soft);border-radius:12px}.seg button{border-color:transparent;background:none;color:var(--mute);padding:4px 8px}.seg [aria-pressed=true]{background:var(--panel);color:var(--ink);border-color:var(--ink)}
 #p-deco{gap:16px}#vNew{display:grid;gap:26px}#vNew>section+section{border-top:8px solid var(--soft);margin-inline:-16px;padding:24px 16px 0}
-#chars{grid-template-columns:repeat(4,minmax(0,1fr))}
+#chars{grid-template-columns:repeat(4,minmax(0,1fr))}.soon{font:500 14px/1.5 Montserrat,GmUI,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:0;color:var(--mute)}
 .ch{display:flex;gap:12px;align-items:center}.fig svg{width:60px;height:45px;display:block;border-radius:4px;fill:var(--c)}.fig .p{fill:#fff}.fig .ln{fill:none;stroke:#b9b9be}.fig{border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
 label .note{font-weight:500}textarea.low{min-height:74px}
 .swap{padding:4px;width:48px;height:48px;display:grid;place-items:center}.swap canvas{width:36px;height:36px}
@@ -199,7 +199,7 @@ html{overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0;width:
   <div role="tabpanel" id="p-form" aria-labelledby="t-form"><div id="fields"></div></div>
   <div role="tabpanel" id="p-deco" aria-labelledby="t-deco" hidden>
    <div class="seg" role="group" aria-label="장식 보기"><button id="sNew">새로 붙이기</button><button id="sNow">붙인 장식 <span id="cnt"></span></button></div>
-   <div id="vNew"><section><h2>캐릭터</h2><div class="tiles" id="chars"></div></section><section><h2>스티커</h2><div class="tiles" id="pal"></div></section></div>
+   <div id="vNew"><section><h2>캐릭터<small class="soon">차차 업데이트 예정이에요!</small></h2><div class="tiles" id="chars"></div></section><section><h2>스티커</h2><div class="tiles" id="pal"></div></section></div>
    <section id="vNow" hidden><button id="bClear" class="warn">장식 모두 빼기</button><p class="note">지금 표에 있는 장식이에요. 누르면 고치거나 뺄 수 있어요.</p><p class="note" id="none">붙인 장식이 없어요.</p><div class="tiles" id="now"></div></section>
   </div>
   <div role="tabpanel" id="p-img" aria-labelledby="t-img" hidden>
