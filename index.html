@@ -27,10 +27,10 @@
 @font-face{font-family:RoundX;font-display:swap;src:url(fonts/round-extra.woff2) format('woff2')}
 @font-face{font-family:GmUI;font-weight:500;font-display:swap;src:url(fonts/gmarket-sans-medium.woff2) format('woff2'),url(https://cdn.jsdelivr.net/npm/@noonnu/gmarket-sans-medium@0.1.0/fonts/gmarketsansmedium-normal.woff) format('woff')}
 :root{color-scheme:light dark;--c:#e51736;--on:#fff;--bg:#dadada;--panel:#fff;--ink:#0c1114;--mute:#5b5f63;--line:#c4c4c4;--tile:#e6e6e8;--soft:#f1f1f3}
-:root{--warn:#b3141f;--stage:#111417;--tileBg:#f0f0f2;--hvK:#ffffff2b}
+:root{--warn:#b3141f;--stage:#111417;--tileBg:#f0f0f2;--hvK:#ffffff2b;--seam:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12-1v26M-1 12h26M4 1q6.5 11 0 22M20 1q-6.5 11 0 22%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.7%22 transform=%22rotate(-20 12 12)%22/%3E%3C/svg%3E")}
 /* 어두운 화면 색. light-dark()는 사파리 17.5 전 버전에서 색이 통째로 사라지므로 쓰지 않는다. 아래 두 줄은 늘 같게 고친다 */
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#19191b;--panel:#242427;--ink:#f3f3f3;--mute:#b0b2b6;--line:#4a4a4f;--tile:#5a5a60;--soft:#19191b;--bd:#66666d;--div:#3d3d42;--hv:#ffffff1f;--k:#f3f3f3;--kOn:#111417;--fill:#37373c;--warn:#ff8d8d;--stage:#0b0c0d;--tileBg:#5a5a60;--hvK:#00000022}}
-:root[data-theme=dark]{--bg:#19191b;--panel:#242427;--ink:#f3f3f3;--mute:#b0b2b6;--line:#4a4a4f;--tile:#5a5a60;--soft:#19191b;--bd:#66666d;--div:#3d3d42;--hv:#ffffff1f;--k:#f3f3f3;--kOn:#111417;--fill:#37373c;--warn:#ff8d8d;--stage:#0b0c0d;--tileBg:#5a5a60;--hvK:#00000022}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#19191b;--panel:#242427;--ink:#f3f3f3;--mute:#b0b2b6;--line:#4a4a4f;--tile:#5a5a60;--soft:#19191b;--bd:#66666d;--div:#3d3d42;--hv:#ffffff1f;--k:#f3f3f3;--kOn:#111417;--fill:#37373c;--warn:#ff8d8d;--stage:#0b0c0d;--tileBg:#5a5a60;--hvK:#00000022;--seam:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12-1v26M-1 12h26M4 1q6.5 11 0 22M20 1q-6.5 11 0 22%22 fill=%22none%22 stroke=%22%23242427%22 stroke-width=%221.7%22 transform=%22rotate(-20 12 12)%22/%3E%3C/svg%3E")}}
+:root[data-theme=dark]{--bg:#19191b;--panel:#242427;--ink:#f3f3f3;--mute:#b0b2b6;--line:#4a4a4f;--tile:#5a5a60;--soft:#19191b;--bd:#66666d;--div:#3d3d42;--hv:#ffffff1f;--k:#f3f3f3;--kOn:#111417;--fill:#37373c;--warn:#ff8d8d;--stage:#0b0c0d;--tileBg:#5a5a60;--hvK:#00000022;--seam:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12-1v26M-1 12h26M4 1q6.5 11 0 22M20 1q-6.5 11 0 22%22 fill=%22none%22 stroke=%22%23242427%22 stroke-width=%221.7%22 transform=%22rotate(-20 12 12)%22/%3E%3C/svg%3E")}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -82,7 +82,10 @@ textarea{min-height:110px;resize:vertical}
 .tiles canvas{width:60px;height:60px}
 .tiles [aria-pressed=true]{border-color:var(--ink);background:var(--tile)}
 .dot{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1.5px var(--line)}.dot[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+/* 크기 막대는 브라우저마다 기본 모양이 달라 직접 그린다. 채운 길이 --p는 app.js의 fillBar가 정한다 */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,var(--c) var(--p,50%),var(--bd) var(--p,50%))}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;margin-top:-9.5px;width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px #0003,0 2px 6px #0005}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(to right,var(--c) var(--p,50%),var(--bd) var(--p,50%))}input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px #0003,0 2px 6px #0005}
 
 dialog{border:0;border-radius:18px;padding:0;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--panel);color:var(--ink);}
 dialog::backdrop{background:#000a}
@@ -117,7 +120,8 @@ button:not(:disabled):active{opacity:.7}
 .main{background:var(--c);color:var(--on)}[aria-pressed=true]{background:var(--k);color:var(--kOn)}
 h2,[role=tab]{font-family:var(--head);font-weight:400;letter-spacing:0}h2{font-size:22px;line-height:1.2}
 [role=tabpanel] section>h2,.fh{display:flex;align-items:center;gap:9px}
-[role=tabpanel] section>h2::before{content:"";flex:none;width:22px;height:22px;background:var(--c);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cmask id=%22m%22%3E%3Cpath fill=%22%23fff%22 d=%22M0 0h24v24H0z%22/%3E%3Cpath d=%22M12-1v26M-1 12h26M4 1q6.5 11 0 22M20 1q-6.5 11 0 22%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.7%22 transform=%22rotate(-20 12 12)%22/%3E%3C/mask%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2212%22 mask=%22url(%23m)%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cmask id=%22m%22%3E%3Cpath fill=%22%23fff%22 d=%22M0 0h24v24H0z%22/%3E%3Cpath d=%22M12-1v26M-1 12h26M4 1q6.5 11 0 22M20 1q-6.5 11 0 22%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.7%22 transform=%22rotate(-20 12 12)%22/%3E%3C/mask%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2212%22 mask=%22url(%23m)%22/%3E%3C/svg%3E") center/contain no-repeat}
+/* 농구공 표시: 색 동그라미 위에 바탕색 선을 얹는다. 그림 속 mask는 일부 브라우저에서 점으로 보여 쓰지 않는다 */
+[role=tabpanel] section>h2::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--c) var(--seam) center/100% no-repeat}
 [role=tabpanel]>section+section,#fields>section+section,#vNew>section+section{border-top:1.5px solid var(--div)}
 header{position:relative;height:56px;padding:0 0 3px 6px;gap:0;background:var(--c)}header button{background:none;color:inherit}
 #bReset0{position:relative;display:flex;align-items:center;gap:5px;min-height:0;height:36px;margin:0 auto 0 4px;padding:0 9px 0 8px;border-radius:6px;font-size:14px;white-space:nowrap}#bReset0 svg{width:16px;height:16px;flex:none}#bReset0::after{content:"";position:absolute;inset:-5px -3px}

@@ -2,6 +2,8 @@
 const $ = i => document.getElementById(i), cv = $('cv'), ctx = cv.getContext('2d'), sel = $('sel');
 // 두 그림은 처음에 이름이 서로 바뀐 채 공개됐다. 이미 붙인 그림이 달라지지 않게 저장용 이름은 두고 보이는 이름만 바로잡는다
 const charName = k => ({ 염승기: '염창기', 염창기: '염승기' })[k] || k;
+const fillBar = i => i.style.setProperty('--p', `calc(12px + (100% - 24px) * ${(i.value - i.min) / (i.max - i.min)})`); // 크기 막대에서 손잡이 왼쪽을 색으로 채운다
+addEventListener('input', e => { if (e.target.type === 'range') fillBar(e.target) });
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const k in props) k in e ? e[k] = props[k] : e.setAttribute(k, props[k]); e.append(...kids); return e };
 const clone = o => JSON.parse(JSON.stringify(o)), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const use = async n => { try { return await window.claude?.use?.(n) ?? null } catch { return null } };
@@ -172,7 +174,7 @@ function insp() { // 고른 장식의 설정: 자주 쓰는 것은 탭 바 아�
   if (open2 !== 'more') { const h = $('panes').offsetTop; if (h !== barH) { $('panes').scrollTop += h - barH; barH = h } } // 줄이 생기고 사라져도 아래 목록은 손가락 밑에 그대로 있게 한다
 }
 function fillInsp(box, d) {
-  const range = (id, ko, a, b, get, set) => { const i = el('input', { id, type: 'range', min: a, max: b, step: 'any' }); i.oninput = () => { const c = cur(); if (c) { set(c, +i.value); change(id + c.id) } }; live.push(() => { const c = cur(); if (c) i.value = get(c) }); return el('label', { className: 'f' }, el('span', { textContent: ko }), i) };
+  const range = (id, ko, a, b, get, set) => { const i = el('input', { id, type: 'range', min: a, max: b, step: 'any' }); i.oninput = () => { const c = cur(); if (c) { set(c, +i.value); change(id + c.id) } }; live.push(() => { const c = cur(); if (c) { i.value = get(c); fillBar(i) } }); return el('label', { className: 'f' }, el('span', { textContent: ko }), i) };
   const btn = (t, fn, on) => { const b = el('button', { type: 'button', textContent: t }); b.onclick = () => { const c = cur(); if (c) { fn(c); change(); insp() } }; if (on != null) b.setAttribute('aria-pressed', on); return b };
   const group = (ko, ...k) => el('div', { role: 'group', 'aria-label': ko }, el('h3', { textContent: ko }), el('div', { className: 'row' }, ...k)), img = isPic(d), big = Math.max(...dsize(d, S)), name = d.type === 'char' ? charName(d.img.slice(5)) : T[d.type].ko;
   const tool = (t, pic, fn, on) => { const b = el('button', { type: 'button', className: 'tb' }); if (typeof pic === 'string') b.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${pic}"/></svg>`; else b.append(pic); b.append(el('span', { textContent: t })); b.onclick = fn; if (on != null) b.setAttribute('aria-expanded', on); return b };
@@ -228,7 +230,7 @@ function plainEdge(a, w, h) {
   const px = pts.map(([x, y]) => (y * w + x) * 4), near = (i, j) => [0, 1, 2].every(k => Math.abs(a[i + k] - a[j + k]) <= 36);
   return Math.max(...[0, 1, 2, px.length - 1].map(c => px.filter(i => near(i, px[c])).length)) > px.length * .6;
 }
-let cutNext = false; $('bPick').onclick = () => { cutNext = false; $('file').click() }; $('bCut').onclick = () => { cutNext = true; $('file').click() }; $('file').onchange = e => { addFiles([...e.target.files], cutNext); e.target.value = '' };
+fillBar($('eSize')); let cutNext = false; $('bPick').onclick = () => { cutNext = false; $('file').click() }; $('bCut').onclick = () => { cutNext = true; $('file').click() }; $('file').onchange = e => { addFiles([...e.target.files], cutNext); e.target.value = '' };
 $('bDrop').onclick = () => $('bPick').click(); if (/Mac/.test(navigator.platform)) $('bDrop').lastElementChild.textContent = '복사한 그림은 ⌘V로 붙여넣어도 돼요';
 let dragT = 0; const dragOn = on => { clearTimeout(dragT); document.documentElement.classList.toggle('drag', on); if (on) dragT = setTimeout(dragOn, 250, false) }; // 끌고 있는 동안만 상자를 강조한다
 addEventListener('dragover', e => { e.preventDefault(); if ([...e.dataTransfer?.types || []].includes('Files')) { if (tab !== 'img') show('img'); dragOn(true) } }); addEventListener('drop', e => { e.preventDefault(); dragOn(false); const f = [...e.dataTransfer?.files || []].filter(f => f.type.startsWith('image/')); if (f.length) addFiles(f) });
