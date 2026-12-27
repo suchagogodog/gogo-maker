@@ -80,7 +80,7 @@ function applyTeam(s, k) { const t = TEAMS[k]; Object.assign(s, { c: t.c, emblem
 
 // ── 처음 안내: 실제 화면을 하나씩 짚어 준다 ──
 const TOUR = [
-  { tab: 'form', at: () => area(500, 340, 1370, 670), and: () => $('side'), who: '김해민', h: '내용을 채워요', p: '내용 탭에서 항목을 고르고 글을 입력해요.' },
+  { tab: 'form', at: () => area(500, 340, 1370, 670), pc: () => $('side'), who: '김해민', h: '내용을 채워요', p: '내용 탭에서 항목을 고르고 글을 입력해요.' },
   { tab: 'form', at: () => area(490, 1026, 1376, 396), and: () => $('f-free').closest('section'), who: '고준수', h: '여기에도 글을 쓸 수 있어요', p: '코트 칸에 하고 싶은 말을 적거나 장식으로 꾸며요.' },
   { tab: 'look', at: () => $('t-look'), pc: () => $('side'), who: '장수빈', h: '테마를 바꿀 수 있어요', p: '승남고 말고 다른 학교 테마로도 바꿀 수 있어요. 색과 로고도 골라요.' },
   { tab: 'deco', at: () => $('t-deco'), pc: () => $('side'), who: '송영주', h: '장식을 추가할 수 있어요', p: '캐릭터와 스티커를 붙여 자유롭게 꾸며요.' },
@@ -97,13 +97,14 @@ function tourStep() {
   $('tNext').textContent = step === TOUR.length - 1 ? '시작하기' : '다음'; $('tPrev').hidden = !step; $('tSkip').hidden = step === TOUR.length - 1; tourPlace(); $('tNext').focus({ preventScroll: true });
 }
 const wide2 = () => matchMedia('(min-width:900px)').matches;
-// 넓은 창: 표와 왼쪽 입력칸을 같이 밝히고, 설명 상자는 입력칸을 가리지 않게 표 쪽에 둔다
+// 넓은 창: 짚는 곳을 밝히고, 설명 상자는 입력칸을 가리지 않게 표 쪽에 둔다
 function tourWide(t, b) {
   const s = $('stage').getBoundingClientRect(), W2 = innerWidth, H2 = innerHeight, box = (e, pad) => { const r = e.getBoundingClientRect(); return [Math.max(0, r.left - pad), Math.max(0, r.top - pad), Math.min(W2, r.left + r.width + pad), Math.min(H2, r.top + r.height + pad)] };
   const holes = [box((t.pc || t.at)(), t.pc ? 0 : 4), t.and ? box(t.and(), 0) : [0, 0, 0, 0]];
   holes.forEach((r, i) => Object.assign($(i ? 'tHole2' : 'tHole').style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] - r[0] + 'px', height: r[3] - r[1] + 'px' })); $('tHole2').hidden = !t.and;
   $('tDim').style.clipPath = `path(evenodd,"M0 0H${W2}V${H2}H0Z${holes.map(([a, c, d, e]) => `M${a} ${c}H${d}V${e}H${a}Z`).join('')}")`;
-  b.style.left = clamp(s.left + s.width / 2 - b.offsetWidth / 2, s.left + 12, Math.max(12, W2 - b.offsetWidth - 12)) + 'px'; b.style.top = (step === 1 ? s.top + 16 : Math.max(6, H2 - b.offsetHeight - 16)) + 'px';
+  b.style.left = clamp(s.left + s.width / 2 - b.offsetWidth / 2, s.left + 12, Math.max(12, W2 - b.offsetWidth - 12)) + 'px'; // 상자는 여섯 장 모두 소개표의 이름 칸 높이에 고정한다. 창이 낮으면 2번이 짚는 코트 칸을 가리지 않을 만큼만 올린다
+  b.style.top = clamp(Math.min(area(0, 340, 0, 0).getBoundingClientRect().top, TOUR[1].at().getBoundingClientRect().top - b.offsetHeight - 16), s.top + 8, Math.max(s.top + 8, H2 - b.offsetHeight - 12)) + 'px';
 }
 function tourPlace() { // 짚은 곳만 밝히고, 설명 상자는 늘 탭 바 바로 아래 같은 자리에 둔다
   if (!$('dTour').open) return; $('dTour').classList.toggle('wide', wide2()); if (wide2()) return tourWide(TOUR[step], $('tBox')); $('tHole2').hidden = true; const r = TOUR[step].at().getBoundingClientRect(), b = $('tBox'), h = $('tHole').style, pad = 4;
@@ -230,7 +231,7 @@ function plainEdge(a, w, h) {
   const px = pts.map(([x, y]) => (y * w + x) * 4), near = (i, j) => [0, 1, 2].every(k => Math.abs(a[i + k] - a[j + k]) <= 36);
   return Math.max(...[0, 1, 2, px.length - 1].map(c => px.filter(i => near(i, px[c])).length)) > px.length * .6;
 }
-fillBar($('eSize')); let cutNext = false; $('bPick').onclick = () => { cutNext = false; $('file').click() }; $('bCut').onclick = () => { cutNext = true; $('file').click() }; $('file').onchange = e => { addFiles([...e.target.files], cutNext); e.target.value = '' };
+fillBar($('eSize')); if (!coarse()) $('eTip').textContent = '마우스로 문질러 지우고, + 버튼으로 확대해요.'; let cutNext = false; $('bPick').onclick = () => { cutNext = false; $('file').click() }; $('bCut').onclick = () => { cutNext = true; $('file').click() }; $('file').onchange = e => { addFiles([...e.target.files], cutNext); e.target.value = '' };
 $('bDrop').onclick = () => $('bPick').click(); if (/Mac/.test(navigator.platform)) $('bDrop').lastElementChild.textContent = '복사한 그림은 ⌘V로 붙여넣어도 돼요';
 let dragT = 0; const dragOn = on => { clearTimeout(dragT); document.documentElement.classList.toggle('drag', on); if (on) dragT = setTimeout(dragOn, 250, false) }; // 끌고 있는 동안만 상자를 강조한다
 addEventListener('dragover', e => { e.preventDefault(); if ([...e.dataTransfer?.types || []].includes('Files')) { if (tab !== 'img') show('img'); dragOn(true) } }); addEventListener('drop', e => { e.preventDefault(); dragOn(false); const f = [...e.dataTransfer?.files || []].filter(f => f.type.startsWith('image/')); if (f.length) addFiles(f) });
