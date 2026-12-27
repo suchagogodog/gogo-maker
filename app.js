@@ -145,7 +145,7 @@ $('base').append(el('div', { className: 'schools', role: 'group', 'aria-label': 
 function thumb(d, s = S) { const c = el('canvas', { width: 112, height: 112 }), g = c.getContext('2d'), [w, h] = dsize(d, s), k = 96 / Math.max(w, h); g.translate(56, 56); g.scale(k, k); drawDeco(g, { ...d, x: 0, y: 0, s: 1 }, s); return c }
 let palKey = '';
 function palette() {
-  $('pal').replaceChildren(...STICKERS.map(([type, col, ko]) => { const t = T[type], b = el('button', { type: 'button' }, thumb({ type, col, r: 0, t: t.t }), el('span', { textContent: ko || t.ko })); b.onclick = () => addDeco(type, col); return b }));
+  $('pal').replaceChildren(...STICKERS.map(([type, col, ko, more]) => { const t = T[type], b = el('button', { type: 'button' }, thumb({ type, col, r: 0, t: t.t, ...more }), el('span', { textContent: ko || t.ko })); b.onclick = () => addDeco(type, col, more); return b }));
 }
 async function art() { // 원본 제목과 캐릭터
   await Promise.all([load(ART.gogo).then(i => titles.gogo = i), ...Object.entries(ART.title).map(async ([k, v]) => { titles[k] = await load(v) }), ...Object.entries(ART.chars).map(([k, v]) => putPic('char-' + k, v))]);
@@ -156,9 +156,9 @@ function addChar(name) {
   const n = S.decos.filter(d => d.type === 'char').length % 6, d = { id: uid(), type: 'char', img: 'char-' + name, x: 1560 - n * 170, y: 1225, s: .88, r: 0, col: null, front: true, shape: 'raw', cut: false, tol: 36, edge: 'none' };
   frame(d); S.decos.push(d); selId = d.id; change(); insp();
 }
-function addDeco(type, col) {
+function addDeco(type, col, more) {
   const n = S.decos.length % 5;
-  const d = { id: uid(), type, x: 1300 + n * 75, y: 1120 + n * 45, s: .8, r: 0, col: col || null, front: true, ...(T[type].t ? { t: T[type].t } : {}) };
+  const d = { id: uid(), type, x: 1300 + n * 75, y: 1120 + n * 45, s: .8, r: 0, col: col || null, front: true, ...(T[type].t ? { t: T[type].t } : {}), ...more };
   S.decos.push(d); selId = d.id; change(); insp(); const i = $('d-t'); if (i) { i.focus({ preventScroll: true }); i.select() }
 }
 const drop = id => { S.decos = S.decos.filter(d => d.id !== id); if (selId === id) selId = null; change(); insp() };
@@ -193,6 +193,9 @@ function fillInsp(box, d) {
   if (open2 === 'more') {
     const r = range('d-r', '각도', -180, 180, c => c.r, (c, v) => c.r = Math.abs(v) < 3 ? 0 : v); r.className = 'f side'; box.append(r);
     if (d.type === 'img') box.append(group('모양', ...[['raw', '원본'], ['round', '둥근 네모'], ['circle', '동그라미'], ['star', '별']].map(([v, t]) => btn(t, c => { c.shape = v; frame(c) }, d.shape === v))));
+    if (d.type === 'bubble') box.append(group('말풍선 모양', ...STICKERS.filter(([t]) => t === 'bubble').map(([type, , ko, more]) => { // 왼쪽과 오른쪽은 같은 모양을 뒤집은 것이다
+      const to = more || {}, side = to.bub === 'side', b = el('button', { type: 'button', className: 'swap', title: ko || '기본 말풍선' }, thumb({ ...d, r: 0, t: ' ', bub: undefined, flip: side ? false : d.flip, ...to })); b.setAttribute('aria-label', ko || '기본 말풍선'); b.setAttribute('aria-pressed', d.bub === to.bub && (!side || !!d.flip === !!to.flip));
+      b.onclick = () => { const c = cur(); if (!c) return; if (to.bub) c.bub = to.bub; else delete c.bub; if (side) c.flip = !!to.flip; change(); insp() }; return b })));
     box.append(group(still ? '순서' : '순서와 빼기', btn('맨 앞으로', c => { S.decos = S.decos.filter(x => x !== c); c.front = true; delete c.back; S.decos.push(c) }), btn('맨 뒤로', c => { S.decos = S.decos.filter(x => x !== c); c.front = false; c.back = true; S.decos.unshift(c) }), ...(still ? [] : [el('button', { type: 'button', textContent: '빼기', onclick: () => drop(d.id) })])));
     if (!img && !T[d.type].t) { // 자리와 크기는 두고 다른 장식으로 바꾼다
       const isBall = t => /^ball/.test(t); box.append(group('다른 장식으로 바꾸기', ...STICKERS.filter(([t]) => !T[t].t).map(([type, col, ko]) => { const b = el('button', { type: 'button', className: 'swap', title: ko || T[type].ko }, thumb({ type, col, r: 0 })); b.setAttribute('aria-label', ko || T[type].ko); b.setAttribute('aria-pressed', d.type === type && (!isBall(type) || (d.col || null) === (col || null))); b.onclick = () => { const c = cur(); if (!c) return; if (isBall(type) || isBall(c.type)) c.col = col || null; c.type = type; change(); insp() }; return b })));

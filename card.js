@@ -75,6 +75,22 @@ const STAR = poly(starPts(5, 104, 46), 9), SPARK = P(p => { p.moveTo(0, -100); f
 const HEART = P(p => { p.moveTo(0, 88); p.bezierCurveTo(-130, 0, -100, -88, -48, -88); p.bezierCurveTo(-20, -88, 0, -66, 0, -48); p.bezierCurveTo(0, -66, 20, -88, 48, -88); p.bezierCurveTo(100, -88, 130, 0, 0, 88) });
 const BOLT = poly([[20, -100], [-60, 14], [-8, 14], [-24, 100], [62, -26], [8, -26]], 5);
 const JERSEY = P(p => { p.moveTo(-62, 98); p.lineTo(-62, -20); p.quadraticCurveTo(-40, -50, -46, -98); p.lineTo(-24, -98); p.quadraticCurveTo(0, -48, 24, -98); p.lineTo(46, -98); p.quadraticCurveTo(40, -50, 62, -20); p.lineTo(62, 98); p.closePath() });
+// 말풍선 모양. n은 글자 너비, at은 글자 가운데 자리. 테두리를 모두 그린 뒤 흰색을 채워 여러 조각이 한 덩어리로 보인다
+const bubbleText = d => wide('700 48px ' + GO, d.t || ' ');
+const BUBBLE = {
+  base: { at: [0, -16], size: n => [Math.max(150, n + 70), 150], paths: n => { const w = Math.max(150, n + 70); return [P(p => p.roundRect(-w / 2 + 4, -68, w - 8, 104, 30)), poly([[-34, 30], [-44, 68], [4, 30]])] } },
+  side: { at: [22, 0], size: n => [Math.max(150, n + 70) + 44, 120], paths: n => { const w = Math.max(150, n + 70); return [P(p => p.roundRect(-w / 2 + 26, -52, w - 8, 104, 30)), poly([[-w / 2 + 32, -18], [-w / 2 - 14, 14], [-w / 2 + 32, 20]])] } },
+  cloud: { at: [0, -20], size: n => [Math.max(120, n) + 116, 196], paths: n => {
+    const a = Math.max(120, n) / 2, k = Math.round(a / 68) * 2 + 1, dot = (x, y, r) => P(p => p.arc(x, y, r, 0, TAU)), out = [P(p => p.rect(-a, -62, a * 2, 84)), dot(-a - 10, -20, 41), dot(a + 10, -20, 41)];
+    for (let i = 0; i < k; i++) { const x = -a + (i + .5) * a * 2 / k; out.push(dot(x, -50, i % 2 ? 33 : 40), dot(x, 12, i % 2 ? 37 : 32)) }
+    return [...out, dot(-a * .62, 66, 13), dot(-a * .62 - 24, 86, 7)] } },
+  shout: { join: 'miter', size: n => [Math.max(110, n) + 130, 196], paths: n => { // 둘레를 고르게 나눠 뾰족한 끝을 세운다. 왼쪽 아래 하나는 길게 빼서 꼬리로 쓴다
+    const a = Math.max(110, n) / 2 + 26, b = 48, at = t => { const c = Math.cos(t), s = Math.sin(t); return [Math.sign(c) * Math.abs(c) ** .6 * a, Math.sign(s) * Math.abs(s) ** .6 * b] };
+    const ring = [[0, ...at(0)]]; for (let i = 1; i <= 720; i++) { const q = at(i / 720 * TAU), o = ring[i - 1]; ring.push([o[0] + Math.hypot(q[0] - o[1], q[1] - o[2]), ...q]) }
+    const all = ring[720][0], k = Math.round(all / 52), pt = u => { const v = u % 1 * all, i = Math.max(1, ring.findIndex(q => q[0] >= v)), [p, q] = [ring[i - 1], ring[i]], f = (v - p[0]) / (q[0] - p[0]); return [p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f] }, tip = Array.from({ length: k }, (_, i) => pt((i + .5) / k)), tail = tip.reduce((m, q, i) => Math.hypot(q[0] + a * .6, q[1] - b) < Math.hypot(tip[m][0] + a * .6, tip[m][1] - b) ? i : m, 0), pts = [];
+    tip.forEach(([x, y], i) => { const nx = Math.sign(x) * Math.abs(x / a) ** 2.33 / a, ny = Math.sign(y) * Math.abs(y / b) ** 2.33 / b, m = Math.hypot(nx, ny), h = i === tail ? 44 : i % 2 ? 20 : 30; pts.push(pt(i / k), [x + nx / m * h - (i === tail ? 18 : 0), y + ny / m * h]) });
+    return [poly(pts)] } }
+};
 // def: 기본 색 / t: 글자를 넣을 수 있는 장식의 첫 글자
 const T = {
   ball: { ko: '농구공', w: 200, h: 200, p: disc(100), def: 'theme', d(g, c) { bevel(g, disc(100), c, 6, -.9, .9); g.save(); g.clip(disc(100)); g.scale(.55, .55); g.fillStyle = g.createPattern(noise(), 'repeat'); g.fillRect(-200, -200, 400, 400); g.restore(); seams(g, 100, 4.2, lum(c) > .8 ? '#777' : lum(c) > .45 ? '#1b1d20' : '#ececec'); g.strokeStyle = 'rgba(190,200,225,.8)'; g.lineWidth = 1.6; g.stroke(disc(100.5)) } },
@@ -90,7 +106,7 @@ const T = {
   hoop: { ko: '골대', w: 220, h: 230, def: 'theme', d(g, c) { g.fillStyle = '#fff'; g.strokeStyle = c; g.lineWidth = 9; g.beginPath(); g.roundRect(-104, -108, 208, 136, 8); g.fill(); g.stroke(); g.lineWidth = 6; g.strokeRect(-38, -50, 76, 54); g.strokeStyle = '#a9adb2'; g.lineWidth = 4; g.beginPath(); for (let i = 0; i < 5; i++) { const x = -48 + i * 24; g.moveTo(x, 22); g.lineTo(-30 + ((i + 1) % 5) * 15, 104); g.moveTo(-x, 22); g.lineTo(30 - ((i + 1) % 5) * 15, 104) } g.stroke(); g.strokeStyle = c; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(-54, 20); g.lineTo(54, 20); g.stroke() } },
   jersey: { ko: '유니폼', w: 136, h: 206, def: 'theme', t: '7', ask: '유니폼 번호', max: 3, d(g, c, d) { bevel(g, JERSEY, c, 5, .5, .5); g.strokeStyle = onColor(c); g.lineWidth = 4; g.beginPath(); g.moveTo(-60, 82); g.lineTo(60, 82); g.stroke(); unflip(g, d); fit(g, d.t, 0, 24, 96, 74, onColor(c)) } },
   text: { ko: '글자', w: 200, h: 100, def: 'theme', t: 'GOGO', size: d => [Math.max(60, wide('100px ' + BIG, d.t || ' ') * 1.04), 116], d(g, c, d) { g.font = '100px ' + BIG; g.fillStyle = c; g.strokeStyle = c; g.lineWidth = 4; g.lineJoin = 'round'; mid(g, d.t, 0, 0, 'center'); g.strokeText(d.t, -wide(g.font, d.t) / 2, 36) } },
-  bubble: { ko: '말풍선', w: 280, h: 160, def: 'theme', t: '농구하자!', ask: '말풍선 내용', max: 24, size: d => [Math.max(150, wide('700 48px ' + GO, d.t || ' ') + 70), 150], d(g, c, d) { const w = T.bubble.size(d)[0], b = P(p => { p.roundRect(-w / 2 + 4, -68, w - 8, 104, 30) }); g.lineJoin = 'round'; g.strokeStyle = c; g.lineWidth = 12; const tail = P(p => { p.moveTo(-34, 30); p.lineTo(-44, 68); p.lineTo(4, 30); p.closePath() }); g.stroke(b); g.stroke(tail); g.fillStyle = '#fff'; g.fill(b); g.fill(tail); g.font = '700 48px ' + GO; g.fillStyle = '#0c1114'; unflip(g, d); mid(g, d.t, 0, -16, 'center') } },
+  bubble: { ko: '말풍선', w: 280, h: 160, def: 'theme', t: '농구하자!', ask: '말풍선 내용', max: 24, size: d => (BUBBLE[d.bub] || BUBBLE.base).size(bubbleText(d)), d(g, c, d) { const b = BUBBLE[d.bub] || BUBBLE.base, n = bubbleText(d), [x, y] = b.at || [0, 0], ps = b.paths(n); g.lineJoin = b.join || 'round'; g.miterLimit = 6; g.strokeStyle = c; g.lineWidth = 12; ps.forEach(p => g.stroke(p)); g.fillStyle = '#fff'; ps.forEach(p => g.fill(p)); g.font = '700 48px ' + GO; g.fillStyle = '#0c1114'; g.translate(x, y); unflip(g, d); mid(g, d.t, 0, 0, 'center') } },
   memo: { ko: '글', w: 200, h: 60, def: 'ink', t: '글', ask: '코트 칸에 들어갈 글', max: 400, size: (d, s) => memoFit(d, s).box, d(g, c, d, s) { // 코트 칸에 쓰는 글. 다른 장식처럼 끌어서 옮긴다
     const { n, L, box: [w, h] } = memoFit(d, s); g.font = userFont(s, n); g.lineJoin = 'round'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     for (const pass of [0, 1]) L.forEach((t, i) => { const y = -h / 2 + (i + .5) * n * 1.4 + n * .36; if (pass) { g.fillStyle = c; put(g, t, -w / 2, y) } else if (lum(c) < .7) { g.strokeStyle = '#fff'; g.lineWidth = 14; put(g, t, -w / 2, y, 'strokeText') } }) } },
@@ -102,7 +118,7 @@ const T = {
 T.char = { ...T.img, ko: '캐릭터' };
 const titles = {}, isPic = d => d.type === 'img' || d.type === 'char';
 // 장식 탭의 스티커 목록
-const STICKERS = [['ball', null, '컬러 농구공'], ['ballFlat', 'ink', '검은 농구공'], ['ballFlat', null, '회색 농구공'], ['ballLine', null, '선 농구공'], ['crown'], ['cloud'], ['jersey'], ['bubble'], ['star'], ['heart'], ['spark'], ['bolt'], ['hoop'], ['tape']];
+const STICKERS = [['ball', null, '컬러 농구공'], ['ballFlat', 'ink', '검은 농구공'], ['ballFlat', null, '회색 농구공'], ['ballLine', null, '선 농구공'], ['crown'], ['cloud'], ['jersey'], ['bubble'], ['bubble', null, '왼쪽 꼬리', { bub: 'side' }], ['bubble', null, '오른쪽 꼬리', { bub: 'side', flip: true }], ['bubble', null, '구름 말풍선', { bub: 'cloud' }], ['bubble', null, '뾰족 말풍선', { bub: 'shout' }], ['star'], ['heart'], ['spark'], ['bolt'], ['hoop'], ['tape']];
 const START = () => [
   ['ballLine', 252, 1047, 1.12, 15], ['star', 141, 787, .45, -12], ['star', 102, 987, .29, 20, 'white'], ['star', 349, 1210, .62, 20], ['ballFlat', 1862, 899, 1.2, 41, null, true]
 ].map(([type, x, y, s, r, col, front]) => ({ id: uid(), type, x, y, s, r, col: col || null, front: !!front }));
