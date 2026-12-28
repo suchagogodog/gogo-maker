@@ -163,8 +163,8 @@ input[type=text],textarea{border-width:1.5px;border-radius:6px}
 /* 말풍선 글자와 유니폼 번호를 고치는 칸은 메인 색 이름표를 달아 눈에 띄게 한다 */
 .edit{--e:var(--c);display:flex;border:2.5px solid var(--e);border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--c) 9%,var(--panel))}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .edit{--e:color-mix(in srgb,var(--c) 70%,#fff)}}:root[data-theme=dark] .edit{--e:color-mix(in srgb,var(--c) 70%,#fff)}.edit span{flex:none;display:flex;align-items:center;padding:0 13px;background:var(--c);color:var(--on);font-size:15px;font-weight:700}
 #insp .edit input{flex:1;min-width:0;border:0;border-radius:0;outline:0;background:none;font-size:18px;font-weight:700}.edit:focus-within{outline:2.5px solid var(--e);outline-offset:1px}
-/* 모두 빼기는 잘못 누르지 않게 목록 맨 아래에 작게 둔다 */
-#bClear{justify-self:center;min-height:38px;margin-top:10px;padding:4px 16px;font-size:14px}
+/* 모두 빼기는 잘못 누르지 않게 작게, "붙인 장식" 탭에서 먼 왼쪽 끝에 둔다 */
+#nowTop{display:flex;align-items:center;gap:10px}#nowTop p{margin:0}#bClear{flex:none;min-height:34px;padding:3px 11px;font-size:13px}
 #outHow{border-radius:6px}.fig{border-radius:3px}
 dialog,#dTour>#tBox{border-radius:10px}dialog.full{border-radius:0}#toast{border-radius:6px}#dTour>#tHole{border-radius:6px}
 .brand{align-items:start}.brand h2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.brand canvas{width:30px;height:30px;margin-top:-4px}.x{background:none;display:flex;align-items:center;gap:5px;padding:0;min-height:44px;margin:-10px 0}.x svg{width:16px;height:16px}
@@ -224,7 +224,7 @@ html{overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0;width:
   <div role="tabpanel" id="p-form" aria-labelledby="t-form"><div id="fields"></div></div>
   <div role="tabpanel" id="p-deco" aria-labelledby="t-deco" hidden>
    <div id="vNew"><section><h2>캐릭터<small class="soon">차차 업데이트 예정이에요!</small></h2><div class="tiles" id="chars"></div></section><section><h2>스티커</h2><div class="tiles" id="pal"></div></section></div>
-   <section id="vNow" hidden><p class="note" id="nowTip">지금 표에 있는 장식이에요. 누르면 고치거나 뺄 수 있어요.</p><p class="note" id="none">붙인 장식이 없어요.</p><div class="tiles" id="now"></div><button id="bClear" class="warn">장식 모두 빼기</button></section>
+   <section id="vNow" hidden><div id="nowTop"><button id="bClear" class="warn">모두 빼기</button><p class="note">장식을 누르면 고치거나 뺄 수 있어요.</p></div><p class="note" id="none">붙인 장식이 없어요.</p><div class="tiles" id="now"></div></section>
   </div>
   <div role="tabpanel" id="p-img" aria-labelledby="t-img" hidden>
    <section><h2>내 이미지 추가하기</h2>
