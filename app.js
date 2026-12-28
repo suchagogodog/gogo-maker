@@ -290,7 +290,7 @@ function sync() {
 }
 let lt; function lists() { clearTimeout(lt); lt = setTimeout(() => {
   const tile = d => { const b = el('button', { type: 'button', 'aria-pressed': d.id === selId }, thumb(d), el('span', { textContent: (d.type !== 'memo' && d.t) || (d.type === 'char' ? charName(d.img.slice(5)) : T[d.type].ko) })); b.onclick = () => select(d.id === selId ? null : d.id); return b };
-  const a = S.decos.filter(d => d.type !== 'img'); $('now').replaceChildren(...a.map(tile)); $('none').hidden = !!a.length; $('bClear').hidden = $('bClear').nextElementSibling.hidden = !a.length; nowBtn.lastChild.textContent = a.length || ''; $('nowImg').replaceChildren(...S.decos.filter(d => d.type === 'img').map(tile)) }, 60) }
+  const a = S.decos.filter(d => d.type !== 'img'); $('now').replaceChildren(...a.map(tile)); $('none').hidden = !!a.length; $('bClear').hidden = $('nowTip').hidden = !a.length; nowBtn.lastChild.textContent = a.length || ''; $('nowImg').replaceChildren(...S.decos.filter(d => d.type === 'img').map(tile)) }, 60) }
 const TABS = ['form', 'look', 'deco', 'img'];
 // 항목 목록: 탭마다 들어 있는 항목을 한 줄로 보여 준다. 장식 탭에서는 끝의 "붙인 장식"이 다른 화면을 연다
 const secOf = q => [...document.querySelectorAll(q)], NAV = { form: [secOf('#fields > section'), ['글씨', '기본 정보', '트위터', '최애', '하고 싶은 말']], look: [secOf('#p-look > section'), ['학교', '로고', '메인 색', '테두리 색', '왼쪽 칸 색']], deco: [secOf('#vNew > section'), ['캐릭터', '스티커']], img: [[], []] };
